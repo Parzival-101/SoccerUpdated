@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using SoccerUpdated.Dto;
+﻿using SoccerUpdated.Dto;
 using SoccerUpdated.Models;
 using System;
 using System.Collections.Generic;
@@ -25,7 +24,7 @@ namespace SoccerUpdated.Controllers.API
             var playersDtos = _context.Players
                 .Include(p=>p.Club)
                 .ToList()
-                .Select(Mapper.Map<Players, PlayerDto>);
+                .Select(PlayerMappings.ToDto);
             return Ok(playersDtos) ;
         }
 
@@ -37,7 +36,7 @@ namespace SoccerUpdated.Controllers.API
             if (player == null)
                 return NotFound();
 
-            return Ok(Mapper.Map<Players, PlayerDto>(player));
+            return Ok(player.ToDto());
         }
 
         //Post api/players
@@ -48,7 +47,7 @@ namespace SoccerUpdated.Controllers.API
             if (!ModelState.IsValid)
                 return BadRequest();
 
-            var players = Mapper.Map<PlayerDto, Players>(playerdto);
+            var players = playerdto.ToModel();
             _context.Players.Add(players);
             _context.SaveChanges();
 
@@ -69,7 +68,7 @@ namespace SoccerUpdated.Controllers.API
             if (playerInDb == null)
                 throw new HttpResponseException(HttpStatusCode.BadRequest);
 
-            Mapper.Map(playerDto, playerInDb);
+            playerDto.CopyTo(playerInDb);
 
 
             _context.SaveChanges();
